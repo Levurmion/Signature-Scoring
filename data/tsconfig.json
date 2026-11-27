@@ -20,5 +20,5 @@
     "noUnusedParameters": true,
     "useUnknownInCatchVariables": true
   },
-  "include": ["src", "scripts"]
+  "include": ["src"]
 }
