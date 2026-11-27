@@ -50,6 +50,7 @@
   },
   "ignorePatterns": [
     "dist",
+    "data/images",
     "build",
     ".vercel",
     "node_modules",
@@ -61,7 +62,7 @@
   ],
   "overrides": [
     {
-      "files": ["api/**", "**/scripts/**", "**/*.config.{ts,js,mjs,cjs}"],
+      "files": ["api/**", "data/**", "**/scripts/**", "**/*.config.{ts,js,mjs,cjs}"],
       "env": { "node": true }
     },
     {
