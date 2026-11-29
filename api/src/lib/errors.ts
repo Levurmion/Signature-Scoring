@@ -20,6 +20,11 @@ export class UnauthorizedError extends Schema.TaggedError<UnauthorizedError>()(
 ) {}
 export const UnauthorizedErrorSchema = UnauthorizedError.pipe(HttpApiSchema.status(401));
 
+export class ForbiddenError extends Schema.TaggedError<ForbiddenError>()('ForbiddenError', {
+  message: Schema.String,
+}) {}
+export const ForbiddenErrorSchema = ForbiddenError.pipe(HttpApiSchema.status(403));
+
 export class NotFoundError extends Schema.TaggedError<NotFoundError>()('NotFoundError', {
   message: Schema.String,
 }) {}
@@ -33,10 +38,14 @@ export class DbError extends Schema.TaggedError<DbError>()('DbError', {
 }) {}
 export const DbErrorSchema = DbError.pipe(HttpApiSchema.status(500));
 
+export const toDbError = (cause: unknown) =>
+  new DbError({ message: cause instanceof Error ? cause.message : '' });
+
 export const ApiError = Schema.Union([
   ValidationError,
   BadRequestError,
   UnauthorizedError,
+  ForbiddenError,
   NotFoundError,
   ConflictError,
   DbError,
@@ -48,6 +57,7 @@ export const decodeApiError = Schema.decodeUnknownOption(ApiError);
 export const isValidationError = Schema.is(ValidationError);
 export const isBadRequestError = Schema.is(BadRequestError);
 export const isUnauthorizedError = Schema.is(UnauthorizedError);
+export const isForbiddenError = Schema.is(ForbiddenError);
 export const isNotFoundError = Schema.is(NotFoundError);
 export const isConflictError = Schema.is(ConflictError);
 export const isDbError = Schema.is(DbError);

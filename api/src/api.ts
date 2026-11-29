@@ -1,6 +1,7 @@
 import { HttpApi, OpenApi } from 'effect/http-api';
 
 import { authApiGroup } from './routes/auth/definition';
+import { datasetsAdminApiGroup, datasetsApiGroup } from './routes/datasets/definition';
 import { healthApiGroup } from './routes/health/definition';
 import { helloApiGroup } from './routes/hello/definition';
 import { usersApiGroup } from './routes/users/definition';
@@ -17,6 +18,8 @@ export const Api = HttpApi.make('SignatureScoringApi')
     }),
   )
   .add(authApiGroup)
+  .add(datasetsApiGroup)
+  .add(datasetsAdminApiGroup)
   .add(healthApiGroup)
   .add(helloApiGroup)
   .add(usersApiGroup)

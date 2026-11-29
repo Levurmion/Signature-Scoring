@@ -2,13 +2,17 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { createContext, useContext, useEffect } from 'react';
 
+import type { components } from '@/lib/api/schema';
 import { panic } from '@/lib/assert';
 
 import { sessionQueryOptions } from './session';
 
+type Session = components['schemas']['SessionResponse'];
+export type Role = Session['roles'][number];
+
 export type AuthState =
   | { readonly kind: 'Checking' }
-  | { readonly kind: 'SignedIn'; readonly email: string }
+  | { readonly kind: 'SignedIn'; readonly email: string; readonly roles: ReadonlyArray<Role> }
   | { readonly kind: 'SignedOut' };
 
 /**
@@ -19,13 +23,21 @@ export type AuthState =
 export const authState = (query: {
   readonly isPending: boolean;
   readonly isError: boolean;
-  readonly data: { readonly email: string } | undefined;
+  readonly data: Session | undefined;
 }): AuthState =>
   query.isPending
     ? { kind: 'Checking' }
     : query.isError || query.data === undefined
       ? { kind: 'SignedOut' }
-      : { kind: 'SignedIn', email: query.data.email };
+      : { kind: 'SignedIn', email: query.data.email, roles: query.data.roles };
+
+/**
+ * --human
+ * For choosing what UI to show only. The API enforces roles itself (`RequireAdmin`), so hiding a
+ * control here is never what protects the action behind it.
+ */
+export const hasRole = (state: AuthState, role: Role): boolean =>
+  state.kind === 'SignedIn' && state.roles.includes(role);
 
 /**
  * --agent

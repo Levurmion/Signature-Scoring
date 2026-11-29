@@ -45,7 +45,7 @@ const CardAction = ({ className, ...props }: ComponentProps<'div'>) => (
 );
 
 const CardContent = ({ className, ...props }: ComponentProps<'div'>) => (
-  <div data-slot="card-content" className={cn('px-6', className)} {...props} />
+  <div data-slot="card-content" className={cn('flex flex-col gap-2 px-6', className)} {...props} />
 );
 
 const CardFooter = ({ className, ...props }: ComponentProps<'div'>) => (

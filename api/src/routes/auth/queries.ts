@@ -3,11 +3,8 @@ import { type Selectable, sql } from 'kysely';
 
 import type { KyselyDb } from '../../db';
 import type { UserProfile } from '../../db/types';
-import { DbError } from '../../lib/errors';
+import { DbError, toDbError } from '../../lib/errors';
 import { type SignUpRequest, SignUpResponse } from '../users/definition';
-
-const toDbError = (cause: unknown) =>
-  new DbError({ message: cause instanceof Error ? cause.message : '' });
 
 /**
  * --agent

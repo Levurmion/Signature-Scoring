@@ -46,7 +46,9 @@ export type FakeAuthServer = ReturnType<typeof fakeAuthServer>;
 export const fakeAuthServer = () => {
   const validAccessToken = 'access-1';
   const refreshedAccessToken = 'access-2';
-  const validTokens = new Set([validAccessToken, refreshedAccessToken]);
+  const adminAccessToken = 'access-admin';
+  const validTokens = new Set([validAccessToken, refreshedAccessToken, adminAccessToken]);
+  const admin = { ...user, id: 'admin-1', app_metadata: { roles: ['admin'] } };
   const passwords = new Map<string, string>();
 
   const fetch: typeof globalThis.fetch = (input, init) => {
@@ -56,9 +58,11 @@ export const fakeAuthServer = () => {
 
     if (pathname === '/auth/v1/user' && request.method === 'GET') {
       return Promise.resolve(
-        validTokens.has(bearer)
-          ? json(200, user)
-          : json(401, { code: 'bad_jwt', message: 'invalid JWT' }),
+        bearer === adminAccessToken
+          ? json(200, admin)
+          : validTokens.has(bearer)
+            ? json(200, user)
+            : json(401, { code: 'bad_jwt', message: 'invalid JWT' }),
       );
     }
 
@@ -88,6 +92,8 @@ export const fakeAuthServer = () => {
     fetch,
     user,
     validAccessToken,
+    /** Resolves to a user whose `app_metadata.roles` includes `admin`. */
+    adminAccessToken,
     /** Lets `signInWithPassword` succeed for an account a test "created". */
     registerPassword: (email: string, password: string) => void passwords.set(email, password),
   };

@@ -67,7 +67,10 @@
     },
     {
       "files": ["frontend/src/**"],
-      "env": { "browser": true }
+      "env": { "browser": true },
+      "rules": {
+        "local-functional/no-throw-statements": "off"
+      }
     },
     {
       "files": ["**/*.config.{ts,js,mjs,cjs}", "**/vite.config.ts", "**/vitest.config.ts"],

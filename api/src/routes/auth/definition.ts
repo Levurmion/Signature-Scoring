@@ -1,12 +1,13 @@
 import { Schema, SchemaGetter } from 'effect';
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from 'effect/http-api';
 
-import { Authentication } from '../../auth';
+import { Authentication, Role } from '../../auth';
 import { ConflictErrorSchema, DbErrorSchema, ValidationErrorSchema } from '../../lib/errors';
 import { SignUpRequest, SignUpResponse } from '../users/definition';
 
 export const SessionResponse = Schema.Struct({
   email: Schema.String,
+  roles: Schema.Array(Role),
 }).annotate({ identifier: 'SessionResponse' });
 
 export const OAuthCallbackQuery = Schema.Struct({

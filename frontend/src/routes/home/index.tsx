@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { fetchClient } from '@/lib/api/client';
 import { assertNever } from '@/lib/assert';
 
@@ -28,8 +29,12 @@ function RouteComponent() {
   return (
     <Card>
       <CardContent>
-        <p>Start</p>
+        <p>Click start to begin the questionnaire.</p>
+        <p>Your progress will be saved automatically. You may return to resume at any time.</p>
       </CardContent>
+      <CardFooter className="justify-end">
+        <Button>Start</Button>
+      </CardFooter>
     </Card>
   );
 }

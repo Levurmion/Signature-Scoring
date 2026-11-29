@@ -3,7 +3,7 @@ import { HttpServerRequest, HttpServerResponse } from 'effect/http';
 import { HttpApiBuilder } from 'effect/http-api';
 
 import { Api } from '../../api';
-import { CurrentSession } from '../../auth';
+import { CurrentSession, userRoles } from '../../auth';
 import { Db } from '../../db';
 import { ConflictError, DbError, ValidationError } from '../../lib/errors';
 import { makeServerClient, publicOrigin, Supabase, SupabaseAdmin } from '../../supabase';
@@ -38,7 +38,10 @@ export const AuthApiLive = HttpApiBuilder.group(Api, 'auth', (handlers) =>
 
     return handlers
       .handle('session', () =>
-        Effect.map(Effect.service(CurrentSession), ({ user }) => ({ email: user.email ?? '' })),
+        Effect.map(Effect.service(CurrentSession), ({ user }) => ({
+          email: user.email ?? '',
+          roles: userRoles(user),
+        })),
       )
       .handle('sign-out', () =>
         Effect.gen(function* () {
@@ -89,7 +92,12 @@ export const AuthApiLive = HttpApiBuilder.group(Api, 'auth', (handlers) =>
           });
 
           const created = yield* Effect.tryPromise({
-            try: () => admin.auth.admin.createUser({ email, password, email_confirm: true }),
+            try: () =>
+              admin.auth.admin.createUser({
+                email,
+                password,
+                email_confirm: true,
+              }),
             catch: () => dbError('Failed to create account'),
           });
           const userId = yield* Option.match(Option.fromNullishOr(created.data.user?.id), {

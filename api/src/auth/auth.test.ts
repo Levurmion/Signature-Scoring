@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import { Supabase } from '../supabase';
 import { fakeAuthServer, sessionCookie } from '../supabase/testing';
-import { Authentication, AuthenticationLive, CurrentSession } from './index';
+import { Authentication, AuthenticationLive, CurrentSession } from './authentication';
 
 const TestApi = HttpApi.make('test').add(
   HttpApiGroup.make('secure')
