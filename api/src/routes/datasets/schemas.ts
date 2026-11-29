@@ -19,7 +19,7 @@ export const decodeQuestion = Schema.decodeUnknownEffect(QuestionSchema);
 
 export type Question = typeof QuestionSchema.Type;
 
-export const GetDatasetByIdResponse = Schema.Struct({
+export const GetDatasetResponse = Schema.Struct({
   datasetId: Schema.Number,
   total: Schema.Number,
   completed: Schema.Number,
@@ -27,11 +27,7 @@ export const GetDatasetByIdResponse = Schema.Struct({
   lastCompletedQuestionId: Schema.NullOr(Schema.Number),
 });
 
-export type GetDatasetByIdResponse = typeof GetDatasetByIdResponse.Type;
-
-export const GetDatasetsResponse = Schema.Array(GetDatasetByIdResponse);
-
-export type GetDatasetsResponse = typeof GetDatasetsResponse.Type;
+export type GetDatasetResponse = typeof GetDatasetResponse.Type;
 
 export const GenerateDatasetRequest = Schema.Struct({
   userId: Schema.String,

@@ -14,7 +14,7 @@ export const getUsers = (kysely: KyselyDb) =>
         // --agent
         // The latest dataset (highest id, i.e. most recently generated) with its question counts.
         // A question counts as completed once its `rating` (Rating) or `choice` (Pair) is set,
-        // the same rule `GET /api/datasets` applies. Left join so users without a dataset stay.
+        // the same rule `GET /api/dataset` applies. Left join so users without a dataset stay.
         .leftJoinLateral(
           (eb) =>
             eb

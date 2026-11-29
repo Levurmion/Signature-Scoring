@@ -100,30 +100,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/datasets": {
+    "/api/dataset": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["datasets.get-datasets"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/datasets/:datasetid": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["datasets.get-dataset-by-id"];
+        get: operations["datasets.get-dataset"];
         put?: never;
         post?: never;
         delete?: never;
@@ -507,51 +491,7 @@ export interface operations {
             };
         };
     };
-    "datasets.get-datasets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        datasetId: number | ("Infinity" | "-Infinity" | "NaN");
-                        total: number | ("Infinity" | "-Infinity" | "NaN");
-                        completed: number | ("Infinity" | "-Infinity" | "NaN");
-                        createdAt: string;
-                        lastCompletedQuestionId: number | ("Infinity" | "-Infinity" | "NaN") | null;
-                    }[];
-                };
-            };
-            /** @description UnauthorizedError */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UnauthorizedErrorEncoded"];
-                };
-            };
-            /** @description DbError */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DbErrorEncoded"];
-                };
-            };
-        };
-    };
-    "datasets.get-dataset-by-id": {
+    "datasets.get-dataset": {
         parameters: {
             query?: never;
             header?: never;
@@ -591,6 +531,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotFoundErrorEncoded"];
+                };
+            };
+            /** @description DbError */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DbErrorEncoded"];
                 };
             };
         };

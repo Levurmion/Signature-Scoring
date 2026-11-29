@@ -1,41 +1,44 @@
-import { Effect } from 'effect';
+import { Effect, Option } from 'effect';
 
 import type { KyselyDb } from '../../db';
 import { DbError, toDbError } from '../../lib/errors';
 import { decodeQuestion, type Question } from './schemas';
 
-export const getUserDatasets = (db: KyselyDb, userId: string) =>
+/** The user's most recently generated dataset (highest id), if they have one. */
+export const getLatestUserDataset = (db: KyselyDb, userId: string) =>
   Effect.tryPromise({
     try: () =>
       db
         .selectFrom('user_datasets')
-        .innerJoin('dataset_questions', 'user_datasets.id', 'dataset_questions.dataset_id')
-        .where('user_datasets.user_id', '=', userId)
-        .select((sel) => [
-          sel.ref('user_datasets.id').as('dataset_id'),
-          sel.ref('user_datasets.created_at').as('created_at'),
-          sel.ref('dataset_questions.id').as('question_id'),
-          sel.ref('dataset_questions.question').as('question'),
-        ])
-        .orderBy('dataset_id', 'asc')
-        .orderBy('question_id', 'asc')
+        .select(['id', 'created_at'])
+        .where('user_id', '=', userId)
+        .orderBy('id', 'desc')
+        .limit(1)
+        .executeTakeFirst(),
+    catch: toDbError,
+  }).pipe(Effect.map(Option.fromNullishOr));
+
+/** A dataset's questions in presentation order (insert order, see `createDataset`). */
+export const getDatasetQuestions = (db: KyselyDb, datasetId: number) =>
+  Effect.tryPromise({
+    try: () =>
+      db
+        .selectFrom('dataset_questions')
+        .select(['id', 'question'])
+        .where('dataset_id', '=', datasetId)
+        .orderBy('id', 'asc')
         .execute(),
-    catch: (error) => toDbError(error),
+    catch: toDbError,
   }).pipe(
-    Effect.flatMap((result) =>
-      Effect.forEach(result, (record) =>
-        decodeQuestion(record.question).pipe(
+    Effect.flatMap((rows) =>
+      Effect.forEach(rows, (row) =>
+        decodeQuestion(row.question).pipe(
           Effect.mapError(() => new DbError({ message: 'Stored dataset question is invalid' })),
-          Effect.map((question) => ({
-            ...record,
-            question,
-          })),
+          Effect.map((question) => ({ id: row.id, question })),
         ),
       ),
     ),
   );
-
-export type GetUserDatasetsResult = Effect.Success<ReturnType<typeof getUserDatasets>>;
 
 export const getSignatureIds = (db: KyselyDb) =>
   Effect.tryPromise({
@@ -47,7 +50,7 @@ export const getSignatureIds = (db: KyselyDb) =>
  * --agent
  * The dataset row and all its questions are written in one transaction, so a failure never leaves
  * a dataset without questions. Questions go in with a single multi-row insert in the order given,
- * so their serial ids, which `getUserDatasets` sorts by, keep that (already shuffled) order.
+ * so their serial ids, which `getDatasetQuestions` sorts by, keep that (already shuffled) order.
  * Each question is sent as JSON text, which Postgres parses into the `jsonb` column.
  */
 export const createDataset = (db: KyselyDb, userId: string, questions: ReadonlyArray<Question>) =>
