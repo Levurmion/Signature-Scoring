@@ -1,8 +1,13 @@
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from 'effect/http-api';
 
 import { Authentication, RequireAdmin } from '../../auth';
-import { DbErrorSchema, NotFoundErrorSchema } from '../../lib/errors';
-import { GetDatasetByIdResponse, GetDatasetsResponse } from './schemas';
+import { BadRequestErrorSchema, DbErrorSchema, NotFoundErrorSchema } from '../../lib/errors';
+import {
+  GenerateDatasetRequest,
+  GenerateDatasetResponse,
+  GetDatasetByIdResponse,
+  GetDatasetsResponse,
+} from './schemas';
 
 export const datasetsApiGroup = HttpApiGroup.make('datasets')
   .add(
@@ -21,7 +26,13 @@ export const datasetsApiGroup = HttpApiGroup.make('datasets')
   .prefix('/datasets');
 
 export const datasetsAdminApiGroup = HttpApiGroup.make('datasetsAdmin')
-  .add(HttpApiEndpoint.post('generate-dataset', '/generate'))
+  .add(
+    HttpApiEndpoint.post('generate-dataset', '/generate', {
+      payload: GenerateDatasetRequest,
+      success: GenerateDatasetResponse.pipe(HttpApiSchema.status(201)),
+      error: [BadRequestErrorSchema, NotFoundErrorSchema, DbErrorSchema],
+    }),
+  )
   .middleware(RequireAdmin)
   .middleware(Authentication)
   .prefix('/datasets');

@@ -1,11 +1,18 @@
-import { Effect, Layer } from 'effect';
+import { Effect, Layer, Option } from 'effect';
 import { HttpApiBuilder } from 'effect/http-api';
 
 import { Api } from '../../api';
 import { CurrentSession } from '../../auth';
 import { Db } from '../../db';
 import { DbError, NotFoundError } from '../../lib/errors';
-import { getUserDatasets, type GetUserDatasetsResult } from './queries';
+import { userProfileQuery } from '../auth/queries';
+import { buildQuestions } from './generate';
+import {
+  createDataset,
+  getSignatureIds,
+  getUserDatasets,
+  type GetUserDatasetsResult,
+} from './queries';
 import { QuestionSchema, type GetDatasetsResponse } from './schemas';
 
 const DatasetsLive = HttpApiBuilder.group(Api, 'datasets', (handlers) =>
@@ -62,7 +69,31 @@ const DatasetsLive = HttpApiBuilder.group(Api, 'datasets', (handlers) =>
 );
 
 const DatasetsAdminLive = HttpApiBuilder.group(Api, 'datasetsAdmin', (handlers) =>
-  handlers.handle('generate-dataset', () => Effect.void),
+  Effect.gen(function* () {
+    const { kysely } = yield* Db;
+
+    return handlers.handle(
+      'generate-dataset',
+      ({ payload: { userId, signaturesCount, pairsCount } }) =>
+        Effect.gen(function* () {
+          const profile = yield* userProfileQuery(kysely, userId);
+          if (Option.isNone(profile)) {
+            return yield* Effect.fail(new NotFoundError({ message: 'User profile not found' }));
+          }
+
+          const signatureIds = yield* getSignatureIds(kysely);
+          const questions = yield* buildQuestions({ signatureIds, signaturesCount, pairsCount });
+          const datasetId = yield* createDataset(kysely, userId, questions);
+
+          return {
+            datasetId,
+            total: questions.length,
+            ratingCount: signaturesCount,
+            pairCount: pairsCount,
+          };
+        }),
+    );
+  }),
 );
 
 export const DatasetsApiLive = Layer.mergeAll(DatasetsLive, DatasetsAdminLive);

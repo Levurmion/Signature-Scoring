@@ -248,6 +248,11 @@ export interface components {
             /** @enum {string} */
             status: "ok";
         };
+        BadRequestErrorEncoded: {
+            /** @enum {string} */
+            _tag: "BadRequestError";
+            message: string;
+        };
         ConflictErrorEncoded: {
             /** @enum {string} */
             _tag: "ConflictError";
@@ -597,14 +602,38 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    userId: string;
+                    signaturesCount: number;
+                    pairsCount: number;
+                };
+            };
+        };
         responses: {
-            /** @description <No Content> */
-            204: {
+            /** @description Success */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        datasetId: number | ("Infinity" | "-Infinity" | "NaN");
+                        total: number | ("Infinity" | "-Infinity" | "NaN");
+                        ratingCount: number | ("Infinity" | "-Infinity" | "NaN");
+                        pairCount: number | ("Infinity" | "-Infinity" | "NaN");
+                    };
+                };
+            };
+            /** @description BadRequestError */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BadRequestErrorEncoded"];
+                };
             };
             /** @description UnauthorizedError */
             401: {
@@ -622,6 +651,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ForbiddenErrorEncoded"];
+                };
+            };
+            /** @description NotFoundError */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFoundErrorEncoded"];
+                };
+            };
+            /** @description DbError */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DbErrorEncoded"];
                 };
             };
         };

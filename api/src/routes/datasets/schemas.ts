@@ -32,3 +32,20 @@ export type GetDatasetByIdResponse = typeof GetDatasetByIdResponse.Type;
 export const GetDatasetsResponse = Schema.Array(GetDatasetByIdResponse);
 
 export type GetDatasetsResponse = typeof GetDatasetsResponse.Type;
+
+export const GenerateDatasetRequest = Schema.Struct({
+  userId: Schema.String,
+  signaturesCount: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
+  pairsCount: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+});
+
+export type GenerateDatasetRequest = typeof GenerateDatasetRequest.Type;
+
+export const GenerateDatasetResponse = Schema.Struct({
+  datasetId: Schema.Number,
+  total: Schema.Number,
+  ratingCount: Schema.Number,
+  pairCount: Schema.Number,
+});
+
+export type GenerateDatasetResponse = typeof GenerateDatasetResponse.Type;

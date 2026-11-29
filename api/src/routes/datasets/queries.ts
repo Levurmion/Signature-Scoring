@@ -2,7 +2,7 @@ import { Effect } from 'effect';
 
 import type { KyselyDb } from '../../db';
 import { DbError, toDbError } from '../../lib/errors';
-import { decodeQuestion } from './schemas';
+import { decodeQuestion, type Question } from './schemas';
 
 export const getUserDatasets = (db: KyselyDb, userId: string) =>
   Effect.tryPromise({
@@ -36,3 +36,41 @@ export const getUserDatasets = (db: KyselyDb, userId: string) =>
   );
 
 export type GetUserDatasetsResult = Effect.Success<ReturnType<typeof getUserDatasets>>;
+
+export const getSignatureIds = (db: KyselyDb) =>
+  Effect.tryPromise({
+    try: () => db.selectFrom('signatures').select('id').execute(),
+    catch: toDbError,
+  }).pipe(Effect.map((rows) => rows.map((row) => row.id)));
+
+/**
+ * --agent
+ * The dataset row and all its questions are written in one transaction, so a failure never leaves
+ * a dataset without questions. Questions go in with a single multi-row insert in the order given,
+ * so their serial ids, which `getUserDatasets` sorts by, keep that (already shuffled) order.
+ * Each question is sent as JSON text, which Postgres parses into the `jsonb` column.
+ */
+export const createDataset = (db: KyselyDb, userId: string, questions: ReadonlyArray<Question>) =>
+  Effect.tryPromise({
+    try: () =>
+      db.transaction().execute(async (trx) => {
+        const { id: datasetId } = await trx
+          .insertInto('user_datasets')
+          .values({ user_id: userId })
+          .returning('id')
+          .executeTakeFirstOrThrow();
+        if (questions.length > 0) {
+          await trx
+            .insertInto('dataset_questions')
+            .values(
+              questions.map((question) => ({
+                dataset_id: datasetId,
+                question: JSON.stringify(question),
+              })),
+            )
+            .execute();
+        }
+        return datasetId;
+      }),
+    catch: toDbError,
+  });
