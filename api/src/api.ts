@@ -4,7 +4,7 @@ import { authApiGroup } from './routes/auth/definition';
 import { datasetsAdminApiGroup, datasetsApiGroup } from './routes/datasets/definition';
 import { healthApiGroup } from './routes/health/definition';
 import { helloApiGroup } from './routes/hello/definition';
-import { usersApiGroup } from './routes/users/definition';
+import { usersAdminApiGroup, usersApiGroup } from './routes/users/definition';
 
 // --agent
 // Every endpoint is declared with a path relative to `/api` (e.g. `/health`) and then prefixed
@@ -23,4 +23,5 @@ export const Api = HttpApi.make('SignatureScoringApi')
   .add(healthApiGroup)
   .add(helloApiGroup)
   .add(usersApiGroup)
+  .add(usersAdminApiGroup)
   .prefix('/api');

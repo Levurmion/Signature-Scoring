@@ -4,7 +4,7 @@ import { type Selectable, sql } from 'kysely';
 import type { KyselyDb } from '../../db';
 import type { UserProfile } from '../../db/types';
 import { DbError, toDbError } from '../../lib/errors';
-import { type SignUpRequest, SignUpResponse } from '../users/definition';
+import { type SignUpRequest, SignUpResponse } from '../users/schemas';
 
 /**
  * --agent

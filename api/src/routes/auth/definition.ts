@@ -3,7 +3,7 @@ import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from 'effect/http-api';
 
 import { Authentication, Role } from '../../auth';
 import { ConflictErrorSchema, DbErrorSchema, ValidationErrorSchema } from '../../lib/errors';
-import { SignUpRequest, SignUpResponse } from '../users/definition';
+import { SignUpRequest, SignUpResponse } from '../users/schemas';
 
 export const SessionResponse = Schema.Struct({
   email: Schema.String,

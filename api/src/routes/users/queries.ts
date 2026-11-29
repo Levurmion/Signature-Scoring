@@ -1,0 +1,26 @@
+import { Effect } from 'effect';
+
+import type { KyselyDb } from '../../db';
+import { toDbError } from '../../lib/errors';
+import { decodeUsers } from './schemas';
+
+export const getUsers = (kysely: KyselyDb) =>
+  Effect.tryPromise({
+    try: () =>
+      kysely
+        .selectFrom('auth.users')
+        .innerJoin('user_profile', 'auth.users.id', 'user_profile.user_id')
+        .select([
+          'auth.users.id',
+          'user_profile.name',
+          'user_profile.age',
+          'user_profile.education',
+          'user_profile.first_language',
+          'user_profile.fluency',
+        ])
+        .execute(),
+    catch: toDbError,
+  }).pipe(
+    Effect.flatMap((rows) => Effect.forEach(rows, (row) => decodeUsers(row))),
+    Effect.mapError((error) => (error._tag === 'DbError' ? error : toDbError(error))),
+  );

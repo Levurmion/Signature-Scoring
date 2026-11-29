@@ -1,25 +1,8 @@
-import { Schema } from 'effect';
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from 'effect/http-api';
 
-import { Authentication } from '../../auth';
+import { Authentication, RequireAdmin } from '../../auth';
 import { DbErrorSchema, NotFoundErrorSchema } from '../../lib/errors';
-
-const fluencySchema = Schema.Literals([1, 2, 3, 4, 5]);
-
-export const SignUpRequest = Schema.Struct({
-  name: Schema.String,
-  age: Schema.Number,
-  education: Schema.String,
-  first_language: Schema.String,
-  fluency: fluencySchema,
-});
-export type SignUpRequest = Schema.Schema.Type<typeof SignUpRequest>;
-
-export const SignUpResponse = Schema.Struct({
-  ...SignUpRequest.fields,
-  id: Schema.String,
-});
-export type SignUpResponse = Schema.Schema.Type<typeof SignUpResponse>;
+import { GetUsersResponse, SignUpResponse } from './schemas';
 
 export const usersApiGroup = HttpApiGroup.make('users')
   .add(
@@ -30,3 +13,14 @@ export const usersApiGroup = HttpApiGroup.make('users')
   )
   .middleware(Authentication)
   .prefix('/users');
+
+export const usersAdminApiGroup = HttpApiGroup.make('usersAdmin')
+  .add(
+    HttpApiEndpoint.get('get-users', '/', {
+      success: GetUsersResponse.pipe(HttpApiSchema.status(200)),
+      error: DbErrorSchema,
+    }),
+  )
+  .middleware(RequireAdmin)
+  .middleware(Authentication)
+  .prefix('/usersAdmin');
