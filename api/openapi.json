@@ -693,6 +693,177 @@
         }
       }
     },
+    "/api/datasets/{datasetId}/questions": {
+      "get": {
+        "tags": [
+          "datasetQuestions"
+        ],
+        "operationId": "datasetQuestions.get-dataset-questions",
+        "parameters": [
+          {
+            "name": "datasetId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "question": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "_tag": {
+                                "type": "string",
+                                "enum": [
+                                  "Rating"
+                                ]
+                              },
+                              "signature_id": {
+                                "type": "string"
+                              },
+                              "rating": {
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "enum": [
+                                      1,
+                                      2,
+                                      3,
+                                      4,
+                                      5,
+                                      6,
+                                      7
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "image_url": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "_tag",
+                              "signature_id",
+                              "rating",
+                              "image_url"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "_tag": {
+                                "type": "string",
+                                "enum": [
+                                  "Pair"
+                                ]
+                              },
+                              "signature_a_id": {
+                                "type": "string"
+                              },
+                              "signature_b_id": {
+                                "type": "string"
+                              },
+                              "choice": {
+                                "anyOf": [
+                                  {
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "type": "null"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "image_a_url": {
+                                "type": "string"
+                              },
+                              "image_b_url": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "_tag",
+                              "signature_a_id",
+                              "signature_b_id",
+                              "choice",
+                              "image_a_url",
+                              "image_b_url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "question"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorEncoded"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "DbError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DbErrorEncoded"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "tags": [
@@ -1193,6 +1364,9 @@
     },
     {
       "name": "datasetsAdmin"
+    },
+    {
+      "name": "datasetQuestions"
     },
     {
       "name": "health"

@@ -2,11 +2,17 @@ import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from 'effect/http-api';
 
 import { Authentication, RequireAdmin } from '../../auth';
 import { BadRequestErrorSchema, DbErrorSchema, NotFoundErrorSchema } from '../../lib/errors';
-import { GenerateDatasetRequest, GenerateDatasetResponse, GetDatasetResponse } from './schemas';
+import {
+  DatasetQuestionsParams,
+  GenerateDatasetRequest,
+  GenerateDatasetResponse,
+  GetDatasetQuestionsResponse,
+  GetDatasetResponse,
+} from './schemas';
 
 // --agent
-// Participants only ever see their latest dataset, so there is a single `GET /api/dataset` and no
-// way to address older ones by id. Admin dataset routes stay under `/datasets`.
+// `GET /api/dataset` is the signed-in user's latest dataset (their current questionnaire). Routes
+// that address a dataset by id live under `/datasets`.
 export const datasetsApiGroup = HttpApiGroup.make('datasets')
   .add(
     HttpApiEndpoint.get('get-dataset', '/', {
@@ -26,5 +32,20 @@ export const datasetsAdminApiGroup = HttpApiGroup.make('datasetsAdmin')
     }),
   )
   .middleware(RequireAdmin)
+  .middleware(Authentication)
+  .prefix('/datasets');
+
+// --agent
+// Its own group because `datasetsAdmin` (same `/datasets` prefix) requires the admin role, while
+// participants may read their own datasets here. The handler enforces ownership: admins can read
+// any dataset, everyone else only theirs, and anything else is a 404.
+export const datasetQuestionsApiGroup = HttpApiGroup.make('datasetQuestions')
+  .add(
+    HttpApiEndpoint.get('get-dataset-questions', '/:datasetId/questions', {
+      params: DatasetQuestionsParams,
+      success: GetDatasetQuestionsResponse.pipe(HttpApiSchema.status(200)),
+      error: [NotFoundErrorSchema, DbErrorSchema],
+    }),
+  )
   .middleware(Authentication)
   .prefix('/datasets');

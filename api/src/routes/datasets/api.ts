@@ -2,17 +2,20 @@ import { Effect, Layer, Option } from 'effect';
 import { HttpApiBuilder } from 'effect/http-api';
 
 import { Api } from '../../api';
-import { CurrentSession } from '../../auth';
+import { CurrentSession, userRoles } from '../../auth';
 import { Db } from '../../db';
 import { NotFoundError } from '../../lib/errors';
 import { userProfileQuery } from '../auth/queries';
 import { buildQuestions } from './generate';
 import {
   createDataset,
+  getDatasetOwner,
   getDatasetQuestions,
   getLatestUserDataset,
   getSignatureIds,
+  getSignatureImageUrls,
 } from './queries';
+import { signatureIdsOf, withImageUrls } from './questions';
 import { QuestionSchema } from './schemas';
 
 const DatasetsLive = HttpApiBuilder.group(Api, 'datasets', (handlers) =>
@@ -78,4 +81,32 @@ const DatasetsAdminLive = HttpApiBuilder.group(Api, 'datasetsAdmin', (handlers) 
   }),
 );
 
-export const DatasetsApiLive = Layer.mergeAll(DatasetsLive, DatasetsAdminLive);
+// --agent
+// A dataset that doesn't exist and one that belongs to someone else both answer 404, so a
+// participant can't probe which dataset ids exist. Admins may read any dataset.
+const DatasetQuestionsLive = HttpApiBuilder.group(Api, 'datasetQuestions', (handlers) =>
+  Effect.gen(function* () {
+    const { kysely } = yield* Db;
+
+    return handlers.handle('get-dataset-questions', ({ params: { datasetId } }) =>
+      Effect.gen(function* () {
+        const { user } = yield* Effect.service(CurrentSession);
+        const owner = yield* getDatasetOwner(kysely, datasetId);
+        const isAdmin = userRoles(user).includes('admin');
+        if (Option.isNone(owner) || (!isAdmin && owner.value !== user.id)) {
+          return yield* Effect.fail(new NotFoundError({ message: 'Dataset not found' }));
+        }
+
+        const questions = yield* getDatasetQuestions(kysely, datasetId);
+        const urls = yield* getSignatureImageUrls(kysely, signatureIdsOf(questions));
+        return yield* withImageUrls(questions, urls);
+      }),
+    );
+  }),
+);
+
+export const DatasetsApiLive = Layer.mergeAll(
+  DatasetsLive,
+  DatasetsAdminLive,
+  DatasetQuestionsLive,
+);

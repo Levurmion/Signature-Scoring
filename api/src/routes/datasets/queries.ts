@@ -77,3 +77,25 @@ export const createDataset = (db: KyselyDb, userId: string, questions: ReadonlyA
       }),
     catch: toDbError,
   });
+
+/** Who a dataset belongs to, if it exists. */
+export const getDatasetOwner = (db: KyselyDb, datasetId: number) =>
+  Effect.tryPromise({
+    try: () =>
+      db
+        .selectFrom('user_datasets')
+        .select('user_id')
+        .where('id', '=', datasetId)
+        .executeTakeFirst(),
+    catch: toDbError,
+  }).pipe(Effect.map((row) => Option.map(Option.fromNullishOr(row), ({ user_id }) => user_id)));
+
+/** `image_url` for each of the given signature ids (unknown ids are simply absent). */
+export const getSignatureImageUrls = (db: KyselyDb, ids: ReadonlyArray<string>) =>
+  ids.length === 0
+    ? Effect.succeed(new Map<string, string>())
+    : Effect.tryPromise({
+        try: () =>
+          db.selectFrom('signatures').select(['id', 'image_url']).where('id', 'in', ids).execute(),
+        catch: toDbError,
+      }).pipe(Effect.map((rows) => new Map(rows.map((row) => [row.id, row.image_url]))));
