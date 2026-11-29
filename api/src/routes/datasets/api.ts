@@ -4,9 +4,10 @@ import { HttpApiBuilder } from 'effect/http-api';
 import { Api } from '../../api';
 import { CurrentSession, userRoles } from '../../auth';
 import { Db } from '../../db';
-import { NotFoundError } from '../../lib/errors';
+import { DbError, NotFoundError } from '../../lib/errors';
 import { userProfileQuery } from '../auth/queries';
 import { buildQuestions } from './generate';
+import { isCompleted, resumeQuestion } from './progress';
 import {
   createDataset,
   getDatasetOwner,
@@ -16,7 +17,6 @@ import {
   getSignatureImageUrls,
 } from './queries';
 import { signatureIdsOf, withImageUrls } from './questions';
-import { QuestionSchema } from './schemas';
 
 const DatasetsLive = HttpApiBuilder.group(Api, 'datasets', (handlers) =>
   Effect.gen(function* () {
@@ -34,19 +34,19 @@ const DatasetsLive = HttpApiBuilder.group(Api, 'datasets', (handlers) =>
         const { id: datasetId, created_at } = latest.value;
 
         const questions = yield* getDatasetQuestions(kysely, datasetId);
-        const completedQuestions = questions.filter(({ question }) =>
-          QuestionSchema.match(question, {
-            Rating: (r) => r.rating !== null && r.rating !== undefined,
-            Pair: (p) => p.choice !== null && p.choice !== undefined,
-          }),
-        );
+        const resume = resumeQuestion(questions);
+        if (resume === undefined) {
+          return yield* Effect.fail(
+            new DbError({ message: `Dataset ${datasetId} has no questions` }),
+          );
+        }
 
         return {
           datasetId,
           createdAt: created_at ?? new Date(0),
           total: questions.length,
-          completed: completedQuestions.length,
-          lastCompletedQuestionId: completedQuestions.at(-1)?.id ?? null,
+          completed: questions.filter((q) => isCompleted(q.question)).length,
+          lastCompletedQuestionId: resume.id,
         };
       }),
     );

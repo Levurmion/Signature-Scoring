@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router';
+
 import { QuestionnaireProgress } from '@/components/molecules/questionnaire-progress';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
@@ -7,7 +9,8 @@ import { $api } from '@/lib/api/client';
 /**
  * --agent
  * A participant's home card, driven by their latest dataset. Start stays disabled until a dataset
- * exists: a 404 from `/api/dataset` means no admin has generated one for them yet.
+ * exists: a 404 from `/api/dataset` means no admin has generated one for them yet. Start resumes at
+ * the question they answered last (the first question when none is answered yet).
  */
 export const ParticipantView = () => {
   const { data, error, isPending } = $api.useQuery('get', '/api/dataset', undefined, {
@@ -42,7 +45,21 @@ export const ParticipantView = () => {
         )}
       </CardContent>
       <CardFooter className="justify-end">
-        <Button disabled={!data}>Start</Button>
+        {data ? (
+          <Button asChild>
+            <Link
+              to="/home/datasets/$datasetId/questions/$questionId"
+              params={{
+                datasetId: data.datasetId,
+                questionId: data.lastCompletedQuestionId,
+              }}
+            >
+              Start
+            </Link>
+          </Button>
+        ) : (
+          <Button disabled>Start</Button>
+        )}
       </CardFooter>
     </Card>
   );

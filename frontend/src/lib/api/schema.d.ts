@@ -543,7 +543,7 @@ export interface operations {
                         total: number;
                         completed: number;
                         createdAt: string;
-                        lastCompletedQuestionId: number | null;
+                        lastCompletedQuestionId: number;
                     };
                 };
             };

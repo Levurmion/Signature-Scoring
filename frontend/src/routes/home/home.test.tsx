@@ -173,13 +173,16 @@ describe('/home', () => {
     expect(requests.some((r) => r.path === '/api/dataset')).toBe(false);
   });
 
-  it("shows a participant their latest dataset's progress and lets them start", async () => {
+  it("shows a participant their latest dataset's progress and resumes at their last answer", async () => {
     renderAt('/home');
 
     expect(
       await screen.findByRole('progressbar', { name: '10 of 40 questions completed' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Start' })).toBeEnabled();
+    expect(screen.getByRole('link', { name: 'Start' })).toHaveAttribute(
+      'href',
+      '/home/datasets/7/questions/3',
+    );
     expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument();
   });
 

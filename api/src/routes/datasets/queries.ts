@@ -24,7 +24,7 @@ export const getDatasetQuestions = (db: KyselyDb, datasetId: number) =>
     try: () =>
       db
         .selectFrom('dataset_questions')
-        .select(['id', 'question'])
+        .select(['id', 'question', 'updated_at'])
         .where('dataset_id', '=', datasetId)
         .orderBy('id', 'asc')
         .execute(),
@@ -34,7 +34,7 @@ export const getDatasetQuestions = (db: KyselyDb, datasetId: number) =>
       Effect.forEach(rows, (row) =>
         decodeQuestion(row.question).pipe(
           Effect.mapError(() => new DbError({ message: 'Stored dataset question is invalid' })),
-          Effect.map((question) => ({ id: row.id, question })),
+          Effect.map((question) => ({ id: row.id, question, updatedAt: row.updated_at })),
         ),
       ),
     ),

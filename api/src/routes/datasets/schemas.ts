@@ -66,7 +66,8 @@ export const GetDatasetResponse = Schema.Struct({
   total: Schema.Int,
   completed: Schema.Int,
   createdAt: Schema.Date,
-  lastCompletedQuestionId: Schema.NullOr(Schema.Int),
+  /** The question answered last, or the first question when none is answered yet. */
+  lastCompletedQuestionId: Schema.Int,
 });
 
 export type GetDatasetResponse = typeof GetDatasetResponse.Type;

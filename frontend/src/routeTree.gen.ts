@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRedirectIndexRouteImport } from './routes/auth-redirect/index'
 import { Route as HomeIndexRouteImport } from './routes/home/index'
 import { Route as SignUpIndexRouteImport } from './routes/sign-up/index'
+import { Route as HomeDatasetsDatasetIdQuestionsQuestionIdRouteImport } from './routes/home/datasets/$datasetId/questions/$questionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,26 @@ const SignUpIndexRoute = SignUpIndexRouteImport.update({
   path: '/sign-up/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HomeDatasetsDatasetIdQuestionsQuestionIdRoute =
+  HomeDatasetsDatasetIdQuestionsQuestionIdRouteImport.update({
+    id: '/home/datasets/$datasetId/questions/$questionId',
+    path: '/home/datasets/$datasetId/questions/$questionId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth-redirect/': typeof AuthRedirectIndexRoute
   '/home/': typeof HomeIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
+  '/home/datasets/$datasetId/questions/$questionId': typeof HomeDatasetsDatasetIdQuestionsQuestionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth-redirect': typeof AuthRedirectIndexRoute
   '/home': typeof HomeIndexRoute
   '/sign-up': typeof SignUpIndexRoute
+  '/home/datasets/$datasetId/questions/$questionId': typeof HomeDatasetsDatasetIdQuestionsQuestionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +62,30 @@ export interface FileRoutesById {
   '/auth-redirect/': typeof AuthRedirectIndexRoute
   '/home/': typeof HomeIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
+  '/home/datasets/$datasetId/questions/$questionId': typeof HomeDatasetsDatasetIdQuestionsQuestionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth-redirect/' | '/home/' | '/sign-up/'
+  fullPaths:
+    | '/'
+    | '/auth-redirect/'
+    | '/home/'
+    | '/sign-up/'
+    | '/home/datasets/$datasetId/questions/$questionId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth-redirect' | '/home' | '/sign-up'
-  id: '__root__' | '/' | '/auth-redirect/' | '/home/' | '/sign-up/'
+  to:
+    | '/'
+    | '/auth-redirect'
+    | '/home'
+    | '/sign-up'
+    | '/home/datasets/$datasetId/questions/$questionId'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth-redirect/'
+    | '/home/'
+    | '/sign-up/'
+    | '/home/datasets/$datasetId/questions/$questionId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +93,7 @@ export interface RootRouteChildren {
   AuthRedirectIndexRoute: typeof AuthRedirectIndexRoute
   HomeIndexRoute: typeof HomeIndexRoute
   SignUpIndexRoute: typeof SignUpIndexRoute
+  HomeDatasetsDatasetIdQuestionsQuestionIdRoute: typeof HomeDatasetsDatasetIdQuestionsQuestionIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +126,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignUpIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/home/datasets/$datasetId/questions/$questionId': {
+      id: '/home/datasets/$datasetId/questions/$questionId'
+      path: '/home/datasets/$datasetId/questions/$questionId'
+      fullPath: '/home/datasets/$datasetId/questions/$questionId'
+      preLoaderRoute: typeof HomeDatasetsDatasetIdQuestionsQuestionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +141,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRedirectIndexRoute: AuthRedirectIndexRoute,
   HomeIndexRoute: HomeIndexRoute,
   SignUpIndexRoute: SignUpIndexRoute,
+  HomeDatasetsDatasetIdQuestionsQuestionIdRoute:
+    HomeDatasetsDatasetIdQuestionsQuestionIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
