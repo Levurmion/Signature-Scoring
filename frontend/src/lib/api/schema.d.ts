@@ -180,6 +180,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/questions/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["questions.answer-question"];
+        trace?: never;
+    };
     "/api/users/redirect": {
         parameters: {
             query?: never;
@@ -236,6 +252,11 @@ export interface components {
             _tag: "NotFoundError";
             message: string;
         };
+        BadRequestErrorEncoded: {
+            /** @enum {string} */
+            _tag: "BadRequestError";
+            message: string;
+        };
         ValidationErrorEncoded: {
             /** @enum {string} */
             _tag: "ValidationError";
@@ -247,11 +268,6 @@ export interface components {
         HealthResponse: {
             /** @enum {string} */
             status: "ok";
-        };
-        BadRequestErrorEncoded: {
-            /** @enum {string} */
-            _tag: "BadRequestError";
-            message: string;
         };
         ConflictErrorEncoded: {
             /** @enum {string} */
@@ -751,6 +767,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorEncoded"];
+                };
+            };
+        };
+    };
+    "questions.answer-question": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    _tag: "Rating";
+                    /** @enum {number} */
+                    rating: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+                } | {
+                    /** @enum {string} */
+                    _tag: "Pair";
+                    choice: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        question: {
+                            /** @enum {string} */
+                            _tag: "Rating";
+                            signature_id: string;
+                            rating: (1 | 2 | 3 | 4 | 5 | 6 | 7) | null;
+                        } | {
+                            /** @enum {string} */
+                            _tag: "Pair";
+                            signature_a_id: string;
+                            signature_b_id: string;
+                            choice: boolean | null;
+                        };
+                    };
+                };
+            };
+            /** @description BadRequestError */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BadRequestErrorEncoded"];
+                };
+            };
+            /** @description UnauthorizedError */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnauthorizedErrorEncoded"];
+                };
+            };
+            /** @description NotFoundError */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFoundErrorEncoded"];
+                };
+            };
+            /** @description DbError */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DbErrorEncoded"];
                 };
             };
         };

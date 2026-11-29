@@ -1,14 +1,20 @@
 import { Schema } from 'effect';
 
+/** A rating answer, 1–7. */
+export const RatingValue = Schema.Literals([1, 2, 3, 4, 5, 6, 7]);
+
+/** A pair answer. */
+export const ChoiceValue = Schema.Boolean;
+
 export const RatingQuestionSchema = Schema.TaggedStruct('Rating', {
   signature_id: Schema.String,
-  rating: Schema.Literals([1, 2, 3, 4, 5, 6, 7]).pipe(Schema.NullishOr),
+  rating: RatingValue.pipe(Schema.NullishOr),
 });
 
 export const PairQuestionSchema = Schema.TaggedStruct('Pair', {
   signature_a_id: Schema.String,
   signature_b_id: Schema.String,
-  choice: Schema.Boolean.pipe(Schema.NullishOr),
+  choice: ChoiceValue.pipe(Schema.NullishOr),
 });
 
 export const QuestionSchema = Schema.Union([RatingQuestionSchema, PairQuestionSchema]).pipe(
