@@ -125,6 +125,12 @@ export const QuestionView = ({
   return (
     <Card className="w-full">
       <CardHeader className="grid-cols-[minmax(0,1fr)]">
+        <Button asChild variant="ghost" size="sm" className="justify-self-start">
+          <Link to="/home">
+            <ChevronLeft />
+            Back to home
+          </Link>
+        </Button>
         <QuestionStrip
           datasetId={datasetId}
           currentId={current.id}

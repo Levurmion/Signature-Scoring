@@ -136,6 +136,7 @@ describe('/home/datasets/:datasetId/questions/:questionId', () => {
     expect(box(1)).toHaveAccessibleName('Question 1, unanswered');
     expect(box(2)).toHaveAccessibleName('Question 2, unanswered');
     expect(screen.getByRole('button', { name: 'Previous question' })).toBeDisabled();
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/home');
   });
 
   it('saves a rating as soon as it is picked and marks the box answered', async () => {
