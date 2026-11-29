@@ -17,6 +17,13 @@ export const SignUpResponse = Schema.Struct({
 });
 export type SignUpResponse = Schema.Schema.Type<typeof SignUpResponse>;
 
+export const DatasetProgress = Schema.Struct({
+  datasetId: Schema.Int,
+  total: Schema.Int,
+  completed: Schema.Int,
+});
+export type DatasetProgress = Schema.Schema.Type<typeof DatasetProgress>;
+
 export const UserSchema = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
@@ -24,6 +31,8 @@ export const UserSchema = Schema.Struct({
   education: Schema.String,
   first_language: Schema.String,
   fluency: fluencySchema,
+  /** The user's latest dataset, or `null` before one has been generated for them. */
+  progress: Schema.NullOr(DatasetProgress),
 });
 
 export const GetUsersResponse = Schema.Array(UserSchema);

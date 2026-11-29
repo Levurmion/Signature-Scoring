@@ -11,7 +11,33 @@ export const getUsers = (kysely: KyselyDb) =>
       kysely
         .selectFrom('auth.users')
         .innerJoin('user_profile', 'auth.users.id', 'user_profile.user_id')
+        // --agent
+        // The latest dataset (highest id, i.e. most recently generated) with its question counts.
+        // A question counts as completed once its `rating` (Rating) or `choice` (Pair) is set,
+        // the same rule `GET /api/datasets` applies. Left join so users without a dataset stay.
+        .leftJoinLateral(
+          (eb) =>
+            eb
+              .selectFrom('user_datasets')
+              .leftJoin('dataset_questions', 'dataset_questions.dataset_id', 'user_datasets.id')
+              .whereRef('user_datasets.user_id', '=', 'auth.users.id')
+              .groupBy('user_datasets.id')
+              .orderBy('user_datasets.id', 'desc')
+              .limit(1)
+              .select([
+                'user_datasets.id as dataset_id',
+                sql<number>`count(dataset_questions.id)::int`.as('total'),
+                sql<number>`(count(dataset_questions.id) filter (where dataset_questions.question ->> 'rating' is not null or dataset_questions.question ->> 'choice' is not null))::int`.as(
+                  'completed',
+                ),
+              ])
+              .as('latest'),
+          (join) => join.onTrue(),
+        )
         .select([
+          'latest.dataset_id',
+          'latest.total',
+          'latest.completed',
           'auth.users.id',
           'user_profile.name',
           'user_profile.age',
@@ -29,6 +55,16 @@ export const getUsers = (kysely: KyselyDb) =>
         .execute(),
     catch: toDbError,
   }).pipe(
-    Effect.flatMap((rows) => Effect.forEach(rows, (row) => decodeUsers(row))),
+    Effect.flatMap((rows) =>
+      Effect.forEach(rows, ({ dataset_id, total, completed, ...user }) =>
+        decodeUsers({
+          ...user,
+          progress:
+            dataset_id === null
+              ? null
+              : { datasetId: dataset_id, total: total ?? 0, completed: completed ?? 0 },
+        }),
+      ),
+    ),
     Effect.mapError((error) => (error._tag === 'DbError' ? error : toDbError(error))),
   );

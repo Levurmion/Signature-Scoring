@@ -1,14 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { routeTree } from '@/routeTree.gen';
 
 // --agent
 // `openapi-fetch` captures `fetch` when the API client module loads, so the stub must exist before
-// any import runs. Each test sets the signed-in user's roles through `api`.
-const { api } = vi.hoisted(() => {
+// any import runs. Each test sets the signed-in user's roles through `api`; every request is
+// recorded in `requests` so tests can check what was sent.
+const { api, requests } = vi.hoisted(() => {
+  const seen: Array<{ readonly method: string; readonly path: string; readonly body: unknown }> =
+    [];
   const fakeApi = { roles: [] as Array<string> };
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- vi.hoisted runs before module scope exists
   const json = (status: number, body: unknown) =>
@@ -31,8 +35,7 @@ const { api } = vi.hoisted(() => {
     fluency: 5,
   };
 
-  globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = new URL(new Request(input, init).url).pathname;
+  const respond = (method: string, path: string) => {
     switch (path) {
       case '/api/auth/session':
         return Promise.resolve(json(200, { email: 'a@example.com', roles: fakeApi.roles }));
@@ -48,18 +51,44 @@ const { api } = vi.hoisted(() => {
               education: "Master's degree (or equivalent)",
               first_language: 'English',
               fluency: 4,
+              progress: { datasetId: 7, total: 40, completed: 10 },
+            },
+            {
+              id: 'u-2',
+              name: 'Grace Hopper',
+              age: 40,
+              education: 'Doctorate (or equivalent)',
+              first_language: 'French',
+              fluency: 3,
+              progress: null,
             },
           ]),
+        );
+      case '/api/datasets/generate':
+        return Promise.resolve(
+          method === 'POST'
+            ? json(201, { datasetId: 8, total: 40, ratingCount: 20, pairCount: 20 })
+            : json(405, {}),
         );
       default:
         return Promise.resolve(json(200, { status: 'ok' }));
     }
   };
-  return { api: fakeApi };
+
+  globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(input, init);
+    const path = new URL(request.url).pathname;
+    return request.text().then((text) => {
+      seen.push({ method: request.method, path, body: text ? JSON.parse(text) : undefined });
+      return respond(request.method, path);
+    });
+  };
+  return { api: fakeApi, requests: seen };
 });
 
 afterEach(() => {
   api.roles = [];
+  requests.length = 0;
 });
 
 const renderAt = (url: string) => {
@@ -83,8 +112,44 @@ describe('/home', () => {
 
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument();
     expect(screen.getByText('English')).toBeInTheDocument();
+    expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
     expect(screen.queryByText('Academic Proficiency')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
+  });
+
+  it("shows each user's latest dataset progress, or that they have none", async () => {
+    api.roles = ['admin'];
+    renderAt('/home');
+
+    expect(await screen.findByText('10/40')).toBeInTheDocument();
+    expect(
+      screen.getByRole('progressbar', { name: '10 of 40 questions completed' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('No dataset')).toBeInTheDocument();
+  });
+
+  it('generates a 20-signature, 20-pair dataset for a user and refreshes the list', async () => {
+    api.roles = ['admin'];
+    const user = userEvent.setup();
+    renderAt('/home');
+
+    const [firstButton] = await screen.findAllByRole('button', { name: 'Generate dataset' });
+    if (!firstButton) throw new Error('expected a Generate dataset button');
+    const usersFetchesBefore = requests.filter((r) => r.path === '/api/users').length;
+    await user.click(firstButton);
+
+    await waitFor(() =>
+      expect(requests).toContainEqual({
+        method: 'POST',
+        path: '/api/datasets/generate',
+        body: { userId: 'u-1', signaturesCount: 20, pairsCount: 20 },
+      }),
+    );
+    await waitFor(() =>
+      expect(requests.filter((r) => r.path === '/api/users').length).toBeGreaterThan(
+        usersFetchesBefore,
+      ),
+    );
   });
 
   it('shows everyone else the questionnaire start', async () => {

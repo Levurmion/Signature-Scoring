@@ -802,6 +802,11 @@ export interface operations {
                         first_language: string;
                         /** @enum {number} */
                         fluency: 1 | 2 | 3 | 4 | 5;
+                        progress: {
+                            datasetId: number;
+                            total: number;
+                            completed: number;
+                        } | null;
                     }[];
                 };
             };
