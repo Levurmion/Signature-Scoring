@@ -8,6 +8,7 @@ import {
 } from './routes/datasets/definition';
 import { healthApiGroup } from './routes/health/definition';
 import { helloApiGroup } from './routes/hello/definition';
+import { questionsApiGroup } from './routes/questions/definition';
 import { usersAdminApiGroup, usersApiGroup } from './routes/users/definition';
 
 // --agent
@@ -27,6 +28,7 @@ export const Api = HttpApi.make('SignatureScoringApi')
   .add(datasetQuestionsApiGroup)
   .add(healthApiGroup)
   .add(helloApiGroup)
+  .add(questionsApiGroup)
   .add(usersApiGroup)
   .add(usersAdminApiGroup)
   .prefix('/api');
