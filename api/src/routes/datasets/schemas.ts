@@ -20,11 +20,11 @@ export const decodeQuestion = Schema.decodeUnknownEffect(QuestionSchema);
 export type Question = typeof QuestionSchema.Type;
 
 export const GetDatasetResponse = Schema.Struct({
-  datasetId: Schema.Number,
-  total: Schema.Number,
-  completed: Schema.Number,
+  datasetId: Schema.Int,
+  total: Schema.Int,
+  completed: Schema.Int,
   createdAt: Schema.Date,
-  lastCompletedQuestionId: Schema.NullOr(Schema.Number),
+  lastCompletedQuestionId: Schema.NullOr(Schema.Int),
 });
 
 export type GetDatasetResponse = typeof GetDatasetResponse.Type;

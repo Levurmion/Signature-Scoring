@@ -58,7 +58,7 @@ const GenerateDatasetButton = ({ userId }: { readonly userId: string }) => {
  * Admin view of every participant. The API already leaves admin accounts out of `/api/users`,
  * so nothing is filtered here.
  */
-export const UserList = () => {
+export const AdminView = () => {
   const { data, isPending, isError } = $api.useQuery('get', '/api/users', undefined, {
     retry: false,
   });

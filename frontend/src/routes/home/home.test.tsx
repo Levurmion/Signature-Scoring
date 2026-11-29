@@ -13,7 +13,7 @@ import { routeTree } from '@/routeTree.gen';
 const { api, requests } = vi.hoisted(() => {
   const seen: Array<{ readonly method: string; readonly path: string; readonly body: unknown }> =
     [];
-  const fakeApi = { roles: [] as Array<string> };
+  const fakeApi = { roles: [] as Array<string>, hasDataset: true };
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- vi.hoisted runs before module scope exists
   const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -64,6 +64,18 @@ const { api, requests } = vi.hoisted(() => {
             },
           ]),
         );
+      case '/api/dataset':
+        return Promise.resolve(
+          fakeApi.hasDataset
+            ? json(200, {
+                datasetId: 7,
+                createdAt: '2026-11-01T00:00:00.000Z',
+                total: 40,
+                completed: 10,
+                lastCompletedQuestionId: 3,
+              })
+            : json(404, { _tag: 'NotFoundError', message: 'No dataset has been generated' }),
+        );
       case '/api/datasets/generate':
         return Promise.resolve(
           method === 'POST'
@@ -88,6 +100,7 @@ const { api, requests } = vi.hoisted(() => {
 
 afterEach(() => {
   api.roles = [];
+  api.hasDataset = true;
   requests.length = 0;
 });
 
@@ -152,10 +165,32 @@ describe('/home', () => {
     );
   });
 
-  it('shows everyone else the questionnaire start', async () => {
+  it("never fetches a participant's dataset for an admin", async () => {
+    api.roles = ['admin'];
     renderAt('/home');
 
-    expect(await screen.findByRole('button', { name: 'Start' })).toBeInTheDocument();
+    await screen.findByText('Ada Lovelace');
+    expect(requests.some((r) => r.path === '/api/dataset')).toBe(false);
+  });
+
+  it("shows a participant their latest dataset's progress and lets them start", async () => {
+    renderAt('/home');
+
+    expect(
+      await screen.findByRole('progressbar', { name: '10 of 40 questions completed' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeEnabled();
     expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument();
+  });
+
+  it('asks a participant without a dataset to contact an admin, with Start disabled', async () => {
+    api.hasDataset = false;
+    renderAt('/home');
+
+    expect(
+      await screen.findByText(/please ask an admin to generate a dataset for you/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 });

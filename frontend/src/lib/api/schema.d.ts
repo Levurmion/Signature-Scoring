@@ -507,11 +507,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        datasetId: number | ("Infinity" | "-Infinity" | "NaN");
-                        total: number | ("Infinity" | "-Infinity" | "NaN");
-                        completed: number | ("Infinity" | "-Infinity" | "NaN");
+                        datasetId: number;
+                        total: number;
+                        completed: number;
                         createdAt: string;
-                        lastCompletedQuestionId: number | ("Infinity" | "-Infinity" | "NaN") | null;
+                        lastCompletedQuestionId: number | null;
                     };
                 };
             };
