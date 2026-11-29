@@ -23,4 +23,4 @@ export const usersAdminApiGroup = HttpApiGroup.make('usersAdmin')
   )
   .middleware(RequireAdmin)
   .middleware(Authentication)
-  .prefix('/usersAdmin');
+  .prefix('/users');

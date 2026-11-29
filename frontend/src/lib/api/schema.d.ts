@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["usersAdmin.get-users"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -203,6 +219,11 @@ export interface components {
         UnauthorizedErrorEncoded: {
             /** @enum {string} */
             _tag: "UnauthorizedError";
+            message: string;
+        };
+        ForbiddenErrorEncoded: {
+            /** @enum {string} */
+            _tag: "ForbiddenError";
             message: string;
         };
         DbErrorEncoded: {
@@ -226,11 +247,6 @@ export interface components {
         HealthResponse: {
             /** @enum {string} */
             status: "ok";
-        };
-        ForbiddenErrorEncoded: {
-            /** @enum {string} */
-            _tag: "ForbiddenError";
-            message: string;
         };
         ConflictErrorEncoded: {
             /** @enum {string} */
@@ -502,11 +518,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        datasetId: string;
+                        datasetId: number | ("Infinity" | "-Infinity" | "NaN");
                         total: number | ("Infinity" | "-Infinity" | "NaN");
                         completed: number | ("Infinity" | "-Infinity" | "NaN");
                         createdAt: string;
-                        lastCompletedQuestionId: string | null;
+                        lastCompletedQuestionId: number | ("Infinity" | "-Infinity" | "NaN") | null;
                     }[];
                 };
             };
@@ -517,6 +533,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UnauthorizedErrorEncoded"];
+                };
+            };
+            /** @description DbError */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DbErrorEncoded"];
                 };
             };
         };
@@ -537,11 +562,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        datasetId: string;
+                        datasetId: number | ("Infinity" | "-Infinity" | "NaN");
                         total: number | ("Infinity" | "-Infinity" | "NaN");
                         completed: number | ("Infinity" | "-Infinity" | "NaN");
                         createdAt: string;
-                        lastCompletedQuestionId: string | null;
+                        lastCompletedQuestionId: number | ("Infinity" | "-Infinity" | "NaN") | null;
                     };
                 };
             };
@@ -694,6 +719,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotFoundErrorEncoded"];
+                };
+            };
+            /** @description DbError */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DbErrorEncoded"];
+                };
+            };
+        };
+    };
+    "usersAdmin.get-users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        age: number | ("Infinity" | "-Infinity" | "NaN");
+                        education: string;
+                        first_language: string;
+                        /** @enum {number} */
+                        fluency: 1 | 2 | 3 | 4 | 5;
+                    }[];
+                };
+            };
+            /** @description UnauthorizedError */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnauthorizedErrorEncoded"];
+                };
+            };
+            /** @description ForbiddenError */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForbiddenErrorEncoded"];
                 };
             };
             /** @description DbError */

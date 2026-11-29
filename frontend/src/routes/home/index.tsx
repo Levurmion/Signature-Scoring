@@ -1,9 +1,11 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
+import { UserList } from '@/components/molecules/user-list';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { fetchClient } from '@/lib/api/client';
 import { assertNever } from '@/lib/assert';
+import { hasRole, useAuth } from '@/lib/auth';
 
 export const Route = createFileRoute('/home/')({
   beforeLoad: async (): Promise<void> => {
@@ -26,6 +28,9 @@ export const Route = createFileRoute('/home/')({
 });
 
 function RouteComponent() {
+  const auth = useAuth();
+  if (auth.kind === 'Checking') return null;
+  if (hasRole(auth, 'admin')) return <UserList />;
   return (
     <Card>
       <CardContent>

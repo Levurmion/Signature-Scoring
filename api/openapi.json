@@ -448,7 +448,19 @@
                     "type": "object",
                     "properties": {
                       "datasetId": {
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "Infinity",
+                              "-Infinity",
+                              "NaN"
+                            ]
+                          }
+                        ]
                       },
                       "total": {
                         "anyOf": [
@@ -486,7 +498,15 @@
                       "lastCompletedQuestionId": {
                         "anyOf": [
                           {
-                            "type": "string"
+                            "type": "number"
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "Infinity",
+                              "-Infinity",
+                              "NaN"
+                            ]
                           },
                           {
                             "type": "null"
@@ -516,6 +536,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "DbError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DbErrorEncoded"
+                }
+              }
+            }
           }
         }
       }
@@ -537,7 +567,19 @@
                   "type": "object",
                   "properties": {
                     "datasetId": {
-                      "type": "string"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "Infinity",
+                            "-Infinity",
+                            "NaN"
+                          ]
+                        }
+                      ]
                     },
                     "total": {
                       "anyOf": [
@@ -575,7 +617,15 @@
                     "lastCompletedQuestionId": {
                       "anyOf": [
                         {
-                          "type": "string"
+                          "type": "number"
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "Infinity",
+                            "-Infinity",
+                            "NaN"
+                          ]
                         },
                         {
                           "type": "null"
@@ -817,6 +867,109 @@
           }
         }
       }
+    },
+    "/api/users": {
+      "get": {
+        "tags": [
+          "usersAdmin"
+        ],
+        "operationId": "usersAdmin.get-users",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "age": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "Infinity",
+                              "-Infinity",
+                              "NaN"
+                            ]
+                          }
+                        ]
+                      },
+                      "education": {
+                        "type": "string"
+                      },
+                      "first_language": {
+                        "type": "string"
+                      },
+                      "fluency": {
+                        "type": "number",
+                        "enum": [
+                          1,
+                          2,
+                          3,
+                          4,
+                          5
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "age",
+                      "education",
+                      "first_language",
+                      "fluency"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UnauthorizedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorEncoded"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenErrorEncoded"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "DbError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DbErrorEncoded"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -828,6 +981,25 @@
             "type": "string",
             "enum": [
               "UnauthorizedError"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_tag",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ForbiddenErrorEncoded": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "ForbiddenError"
             ]
           },
           "message": {
@@ -924,25 +1096,6 @@
         ],
         "additionalProperties": false
       },
-      "ForbiddenErrorEncoded": {
-        "type": "object",
-        "properties": {
-          "_tag": {
-            "type": "string",
-            "enum": [
-              "ForbiddenError"
-            ]
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "_tag",
-          "message"
-        ],
-        "additionalProperties": false
-      },
       "ConflictErrorEncoded": {
         "type": "object",
         "properties": {
@@ -1006,6 +1159,9 @@
     },
     {
       "name": "users"
+    },
+    {
+      "name": "usersAdmin"
     }
   ]
 }
